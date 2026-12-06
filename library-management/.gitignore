@@ -6,3 +6,7 @@ __pycache__/
 # Coverage output
 htmlcov/
 .coverage
+
+# Playwright output
+test-results/
+playwright-report/
