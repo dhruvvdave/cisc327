@@ -1,0 +1,6 @@
+# Extra packages for the browser-based E2E tests (Assignment 4).
+# Install on your own machine, not in the Docker image:
+#   pip install -r requirements-e2e.txt
+#   python -m playwright install chromium
+-r requirements.txt
+pytest-playwright>=0.7.1

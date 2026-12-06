@@ -1,0 +1,36 @@
+# Version control and editor files
+.git
+.gitignore
+.github
+.vscode
+.idea
+.DS_Store
+
+# Virtual environments
+.venv
+venv
+env
+
+# Python caches and build output
+__pycache__
+*.pyc
+*.pyo
+.pytest_cache
+
+# Tests and files the tests generate (not needed to run the app)
+tests
+test-results
+playwright-report
+htmlcov
+.coverage
+coverage.xml
+*.mp4
+*.webm
+
+# Secrets must never end up in the image
+.env
+*.env
+
+# Docker files themselves
+Dockerfile
+.dockerignore

@@ -62,3 +62,77 @@ app working without a REST client, and calls the same in-memory store.
 ```bash
 pytest
 ```
+
+`pytest` on its own runs the unit tests. The browser-based E2E tests are
+skipped unless the app is running (see below).
+
+## Prerequisites (Assignment 4)
+
+- Python 3.11 or newer
+- Docker Desktop (Windows/macOS) or Docker Engine (Linux); check with `docker --version`
+- For the E2E tests, Playwright and Chromium:
+
+```bash
+pip install -r requirements-e2e.txt
+python -m playwright install chromium
+```
+
+## Run with Docker
+
+All commands are run from this `library-management/` folder.
+
+```bash
+# Build the image
+docker build -t cisc327-a4 .
+
+# Run it (the app listens on port 5000 inside the container, mapped to 5000 on your machine)
+docker run --rm -p 5000:5000 cisc327-a4
+
+# Stop it: press Ctrl+C in that terminal, or from another terminal
+docker ps                     # find the container id
+docker stop <container-id>
+```
+
+Then open `http://127.0.0.1:5000/` in a browser.
+
+- **Exposed port:** 5000 (the app binds to `0.0.0.0:5000` inside the container).
+- **Data does not persist.** The app stores everything in memory, so all books,
+  members, and loans are gone once the container stops. Each `docker run`
+  starts with an empty library.
+- **macOS note:** if port 5000 is already taken (AirPlay Receiver uses it), turn
+  off AirPlay Receiver in System Settings, or map another host port with
+  `-p 5001:5000` and set `E2E_BASE_URL=http://127.0.0.1:5001` for the tests.
+
+The image is also published on Docker Hub:
+
+```bash
+docker pull dhruvvdave/cisc327-a4:latest
+docker run --rm -p 5000:5000 dhruvvdave/cisc327-a4:latest
+```
+
+## End-to-End (E2E) tests
+
+The E2E tests in `tests/e2e/` use Playwright to drive a real Chromium browser
+through the web UI over HTTP (they do not use Flask's `test_client()`). They
+need the app to be running first, either locally or in Docker.
+
+```bash
+# Terminal 1: start the app (pick one)
+python run.py
+docker run --rm -p 5000:5000 cisc327-a4
+
+# Terminal 2: run the E2E tests (--headed shows the browser)
+python -m pytest tests/e2e -v --headed
+```
+
+| File | Owner | Scenarios |
+|---|---|---|
+| `tests/e2e/test_a4_dhruv.py` | Dhruv Dave | Check out and return a book (success); check-out refused when no copies are left (boundary) |
+| `tests/e2e/test_a4_caleb.py` | Caleb Perkins | Add a book then delete it (success); Add Book form rejects a missing title and 0 copies (error/boundary) |
+
+Every test creates the books and members it needs with unique names, so the
+tests do not depend on each other or on the order they run in. To target a
+server on another address, set `E2E_BASE_URL` (default `http://127.0.0.1:5000`).
+
+GitHub Actions runs the unit tests and, in a second job, builds the Docker
+image, starts the container, and runs the E2E suite against it.
