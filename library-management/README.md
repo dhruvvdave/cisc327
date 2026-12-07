@@ -128,7 +128,7 @@ python -m pytest tests/e2e -v --headed
 | File | Owner | Scenarios |
 |---|---|---|
 | `tests/e2e/test_a4_dhruv.py` | Dhruv Dave | Check out and return a book (success); check-out refused when no copies are left (boundary) |
-| `tests/e2e/test_a4_caleb.py` | Caleb Perkins | Add a book then delete it (success); Add Book form rejects a missing title and 0 copies (error/boundary) |
+| `tests/e2e/test_a4_dhruv_books.py` | Dhruv Dave | Add a book then delete it (success); Add Book form rejects a missing title and 0 copies (error/boundary) |
 
 Every test creates the books and members it needs with unique names, so the
 tests do not depend on each other or on the order they run in. To target a
